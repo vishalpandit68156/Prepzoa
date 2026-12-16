@@ -1,0 +1,12 @@
+# prepzoa.com: serve the landing page from website/ at the domain root.
+Options -Indexes
+DirectoryIndex website/index.html
+
+RewriteEngine On
+RewriteRule ^$ website/index.html [L]
+RewriteRule ^(index|light)\.html$ website/$1.html [L]
+
+# Keep the desktop app's source and Git data off the public site.
+RedirectMatch 404 /\.git
+RedirectMatch 404 ^/(main\.js|preload\.js|package\.json|README\.md|\.gitignore)$
+RedirectMatch 404 ^/renderer(/|$)
