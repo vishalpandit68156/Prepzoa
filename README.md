@@ -1,115 +1,85 @@
-# InterviewMate
+# Prepzoa
 
-Real-time AI interview assistant (college project). Ye call ki awaaz sunta hai, interviewer ka sawaal text mein badalta hai, aur ek floating window mein short, insaan jaisa jawab dikhata hai.
+Interview practice app for Mac and Windows. An AI interviewer asks questions, you answer in your own words (by speaking or typing), and an AI coach gives you a score, feedback and a stronger version of your answer.
 
 ## Features
-- **Viva tab (live):** system audio (Zoom/Meet/Teams) sunta hai → OpenAI transcription → short jawab, jo likhte-likhte screen pe aata hai
-- **Insaan jaisa jawab:** first person, 2–4 lines, resume aur job description ke hisaab se (English ya Hinglish)
-- **Floating overlay:** hamesha sabse upar, drag/resize, opacity slider, click-through mode
-- **Solve screen (⌘⇧S):** screenshot leke coding/MCQ sawaal ka solution
-- **MCQ tab:** topic chuno (Aptitude, DSA, DBMS, OS, OOP, Networks, JS ya custom), AI-generated ya built-in offline questions. Khud answer do (A–D keys) ya **Auto-Solve** dabao: AI har sawaal padhta hai, answer chunta hai, reason dikhata hai aur apne aap next pe jaata hai. End mein score, time aur AI accuracy. Ye sirf app ke andar wale quiz pe chalta hai.
-- **Quick Answer (MCQ tab):** question + options paste karo, ya ⌘⇧V (clipboard) / ⌘⇧A (screen read) dabao → bada option letter (A/B/C/D), correct option, ek line reason, aur kitne second lage.
-- **Demo mode:** AI interviewer khud sawaal bolta hai aur app live jawab dikhati hai, college demo ke liye
-- **History + feedback:** har session save hota hai, aur "Get feedback" se coach-style review milta hai
-- **Privacy mode (optional):** window screen recording mein nahi dikhti (macOS ka content-protection setting)
-- API key Mac ke Keychain-backed `safeStorage` se encrypted rehti hai
+- **Mock Interview:** choose a focus (HR, technical, projects, DSA, web dev or custom). Questions can be read aloud. Speak or type your answer, then click **Submit for review** to get a score out of 10, what worked, what to improve, and a stronger version built from your own facts.
+- **Hint:** tips on how to structure your answer (for example STAR), without writing it for you.
+- **MCQ practice:** Aptitude, DSA, DBMS, OS, OOP, Networks, JavaScript or a custom topic. AI-generated questions, or a built-in offline bank that works without an API key.
+- **History:** every interview and quiz is saved, and "Get feedback" reviews a whole session.
+- Your API key is stored encrypted on your computer.
 
 ## Requirements
-- macOS 13 Ventura ya naya (system audio ke liye)
-- Node.js 20+ → https://nodejs.org
-- OpenAI API key → https://platform.openai.com/api-keys (minimum $5 credit)
+- Node.js 20+ (https://nodejs.org)
+- An OpenAI API key (https://platform.openai.com/api-keys)
 
-## One-command install / update (Apple Silicon Mac)
+## Run in development
 ```bash
-cd ~/Downloads && (git clone https://github.com/vishalpandit68156/interviewmate interviewmate-latest || git -C interviewmate-latest pull) && cd interviewmate-latest && npm install && npm run deploy
-```
-Ye latest code laata hai, app build karta hai, `/Applications/InterviewMate.app` replace karta hai aur app khol deta hai. Intel Mac: last mein `npm run deploy:intel`.
-
-## Setup (pehli baar)
-```bash
-cd interviewmate
 npm install
-npm start          # dev mode mein chalao
+npm start
 ```
+When the app opens, paste your API key in **Settings** and click **Save**.
 
-### .app banana (recommended, isse system-audio permission sahi milti hai)
+## Build installers
+
+### Mac (must be built on a Mac)
 ```bash
-npm run dist          # Apple Silicon (M1/M2/M3/M4)
-npm run dist:intel    # Intel Mac
+npm install
+npm run dist:mac
 ```
-`dist/` folder mein `.dmg` banegi. Usse install karo. Pehli baar kholte waqt **right-click → Open** karna (app App Store se nahi hai, isliye Mac warning dega).
+`dist/` will contain `Prepzoa-mac-arm64.dmg` (Apple Silicon) and `Prepzoa-mac-x64.dmg` (Intel).
+The app is not signed, so the first time you open it, right-click the app and choose **Open**.
 
-### Permissions
-Pehli baar "Start listening" dabane pe Mac permission maangega:
-- **System Settings → Privacy & Security → Screen & System Audio Recording** → InterviewMate ✅
-- **Microphone** → InterviewMate ✅ (sirf tab, jab "Meri awaaz bhi transcript karo" on ho)
-
-Permission dene ke baad app ek baar band karke dobara kholo.
-
-> Dev mode (`npm start`) mein permission "Electron" naam se maangi jaati hai, aur macOS 14.2+ pe kabhi-kabhi system audio khali aata hai. Aisa ho to `npm run dist` wala .app use karo.
-
-## Use kaise karein
-1. **Settings** → API key paste → resume aur job description paste → **Save**
-2. **Live** → **Start listening** → call chalao
-3. Interviewer ke chup hote hi (~1 second) jawab aa jayega. Kisi jawab pe **Shorter** ya **Regenerate** bhi kar sakte ho.
-4. Session khatam → **History** → session kholo → **Get feedback**
-
-## Shortcuts
-| Shortcut | Kaam |
-|---|---|
-| ⌘⇧L | Listening start/stop |
-| ⌘⇧↩ | Abhi jawab do |
-| ⌘⇧S | Screen ka sawaal solve karo |
-| ⌘⇧A | Quick Answer: screen padh ke option batao |
-| ⌘⇧V | Quick Answer: clipboard wala MCQ solve karo |
-| Esc / ⌘⇧X | Chal raha answer stop karo |
-| ⌘⇧H | Window hide/show |
-| ⌘⇧M | Click-through on/off |
-| ⌘⇧ + arrows | Window move karo |
-
-## Kharcha (approx)
-| Setup | 30 min call |
-|---|---|
-| gpt-4o-mini-transcribe + gpt-4.1-mini (default) | ≈ ₹10 |
-| gpt-4o-transcribe + gpt-4.1 | ≈ ₹20 |
-
-Lambi chuppi (silence) ka audio bheja hi nahi jaata, isliye asal kharcha aur bhi kam aata hai.
-
-## Demo tips
-- **Demo tab** → Generate questions → **Run all**: poora interview apne aap chalta hai.
-- Real audio dikhana ho to Live mein listening on karo aur YouTube pe koi mock interview video chalao.
-- Headphones lagao, taaki speaker ki awaaz mic mein na jaaye.
-
-## Architecture
+### Windows (build on Windows)
+```bash
+npm install
+npm run dist:win
 ```
-renderer (UI)                    main process                  OpenAI
-─────────────                    ────────────                  ──────
-getDisplayMedia (loopback) ─┐
-getUserMedia (mic) ─────────┤
-Listener: VAD + MediaRecorder│
-  utterance .webm ──────────┼──► ai:transcribe ──────────────► /audio/transcriptions
-                            │                                   (gpt-4o-mini-transcribe)
-  question text ────────────┼──► ai:answer (stream) ─────────► /chat/completions
-  ◄── ai:delta tokens ──────┘                                   (gpt-4.1-mini)
-Solve screen ──────────────────► desktopCapturer → vision ────► /chat/completions (gpt-4.1)
-History ◄──────────────────────► userData/sessions/*.json
+`dist/` will contain `Prepzoa-win-x64.exe` (installer) and `Prepzoa-win-portable.exe` (runs without installing).
+If SmartScreen shows a warning, click **More info → Run anyway**.
+
+### Both at once with GitHub Actions
+Push the repo to GitHub, then go to **Actions → Build Prepzoa (Mac + Windows) → Run workflow**.
+When it finishes, download `Prepzoa-macOS` and `Prepzoa-Windows` from **Artifacts** at the bottom of the run page.
+Pushing a tag such as `v2.0.0` also builds and publishes a GitHub Release (see below).
+
+## Website downloads
+The landing page (`website/index.html` and `website/light.html`) has a download popup. Every "Download" button opens it, with a **Mac** button (`.dmg`) and a **Windows** button (`.exe`). The button that matches the visitor's computer is marked "Your computer".
+
+The buttons link to the latest GitHub Release:
+- `Prepzoa-mac-arm64.dmg` (Apple Silicon Mac)
+- `Prepzoa-mac-x64.dmg` (Intel Mac, small link under the buttons)
+- `Prepzoa-win-x64.exe` (Windows installer)
+
+To publish a new version:
+1. Change `"version"` in `package.json`.
+2. Push a tag: `git tag v2.0.1 && git push origin v2.0.1`
+3. GitHub Actions builds the Mac and Windows files and attaches them to a new Release. The website links always point to the newest one, so you don't need to edit the page.
+
+Until the first Release exists, the download buttons will show a GitHub "Not Found" page. To host the files somewhere else, change `BASE` and `FILES` at the top of the popup script (search for `DOWNLOAD POPUP` in the HTML).
+
+## Microphone permission
+- **Mac:** the app asks the first time you click Record. If you denied it, go to System Settings → Privacy & Security → Microphone and turn Prepzoa on.
+- **Windows:** Settings → Privacy & security → Microphone → turn on "Let desktop apps access your microphone".
+
+## Cost (approx., on your own key)
+A 5-question mock interview with voice answers and gpt-4.1 reviews costs roughly ₹3–6. Switching the coach model to gpt-4.1-mini makes it cheaper.
+
+## Where data is saved
+- Mac: `~/Library/Application Support/Prepzoa/`
+- Windows: `%APPDATA%\Prepzoa\`
+
+## Structure
 ```
-- `main.js`: window, shortcuts, settings, OpenAI calls (key renderer tak kabhi nahi jaati)
-- `preload.js`: safe IPC bridge
-- `renderer/audio.js`: voice-activity detection, utterance cutting
-- `renderer/app.js`: UI, live pipeline, demo, history, settings
-
-## Files kahan save hoti hain
-`~/Library/Application Support/InterviewMate/`: `settings.json` aur `sessions/`
-
-## For the college: how to detect tools like this
-This project shows what an AI exam/interview helper can do. These are signals an exam or interview system can use to catch one:
-
-1. **Running processes and windows.** A lockdown browser or proctoring agent can list running apps (Electron apps, anything with "AI", "copilot", "interview" in the name) and block the test until they are closed.
-2. **Screen-recording and audio-capture permissions.** On macOS, apps granted *Screen & System Audio Recording* show up in System Settings and in the purple recording indicator. A proctoring agent can check this list.
-3. **Hidden windows.** Windows that use content protection (like this app's Privacy mode) appear black or missing in screen share, but are still listed by the OS window server. A desktop proctoring agent can enumerate windows and flag protected ones.
-4. **Focus and timing patterns.** Each answer coming after a near-identical delay (screen read + AI ≈ 2–5 s), focus leaving the test window, or copy events on question text.
-5. **Copy/paste events.** Test pages can block or log copy of question text and clipboard reads.
-6. **Network traffic.** On a college network, calls to `api.openai.com` and other AI APIs during an exam slot can be logged or blocked.
-7. **Webcam and audio.** Eyes repeatedly moving to one corner of the screen, or reading-style speech, in proctored video.
-8. **Question design.** Image-based or randomized questions, per-student variants, and short per-question timers make AI help slower and less reliable.
+main.js                window, settings, OpenAI calls (the key never reaches the UI)
+preload.js             safe IPC bridge
+renderer/index.html    UI
+renderer/app.js        tabs, streaming, history, settings
+renderer/interview.js  mock interview, mic recording, review
+renderer/mcq.js        MCQ quiz
+renderer/mcq-bank.js   offline questions
+build/icon.png         app icon (Mac and Windows icons are generated from it)
+.github/workflows/build.yml  builds the Mac and Windows installers and publishes releases
+website/              landing pages with the download popup
+.htaccess             serves website/ at the domain root
+```

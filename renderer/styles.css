@@ -115,16 +115,6 @@ input[type="checkbox"] { width: auto; accent-color: var(--accent); }
 .qlist li.done { color: var(--text); text-decoration: line-through; text-decoration-color: var(--muted); }
 .qlist li.current { color: var(--accent); }
 
-/* Quick answer */
-#view-mcq { overflow-y: auto; }
-.card.quick { flex-shrink: 0; gap: 6px; }
-.row.between { justify-content: space-between; }
-.qa-out { display: flex; gap: 12px; align-items: center; background: rgba(94,224,160,.08); border: 1px solid rgba(94,224,160,.3); border-radius: 12px; padding: 10px; }
-.qa-out .letter { font-size: 34px; font-weight: 800; color: var(--accent); width: 52px; height: 52px; border-radius: 12px; background: rgba(94,224,160,.12); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.qa-out.low .letter { color: var(--warn); background: rgba(255,184,77,.12); }
-.qa-out.err { background: rgba(255,107,107,.08); border-color: rgba(255,107,107,.3); }
-.qa-info { flex: 1; min-width: 0; }
-.qa-ans { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
 
 /* MCQ */
 .fld { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
@@ -173,3 +163,19 @@ legend { color: var(--muted); font-size: 11px; text-transform: uppercase; letter
 .stopbtn { background: var(--danger); color: #fff; border: none; border-radius: 8px; font-size: 11px; font-weight: 700; padding: 4px 9px; cursor: pointer; margin-right: 4px; }
 .bar-actions { align-items: center; }
 .qa .a.stopped { color: var(--muted); font-style: italic; }
+
+/* ---------- Prepzoa practice additions ---------- */
+html, body { background: #11131a; }
+.shell { border-radius: 0; border: none; --bg-alpha: 1; }
+.row.between { justify-content: space-between; }
+#view-interview, #view-mcq { overflow-y: auto; }
+.iv { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
+.qcard { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.qtype { font-size: 10px; text-transform: uppercase; letter-spacing: .7px; color: var(--accent-2); font-weight: 700; }
+.answerbox { display: flex; flex-direction: column; gap: 6px; }
+.answerbox .meter { display: block; }
+.answerbox .track { height: 4px; }
+#meterMic { background: var(--accent-2); }
+.review-card .a { font-size: 13px; }
+#ivSummary { max-height: 320px; flex: none; }
+button.ghost.on { border-color: var(--danger); color: var(--danger); }

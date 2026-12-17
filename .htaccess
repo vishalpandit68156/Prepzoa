@@ -9,4 +9,4 @@ RewriteRule ^(index|light)\.html$ website/$1.html [L]
 # Keep the desktop app's source and Git data off the public site.
 RedirectMatch 404 /\.git
 RedirectMatch 404 ^/(main\.js|preload\.js|package\.json|README\.md|\.gitignore)$
-RedirectMatch 404 ^/renderer(/|$)
+RedirectMatch 404 ^/(renderer|build|\.github)(/|$)

@@ -3,86 +3,132 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src 'self' blob: mediastream:;" />
-  <title>InterviewMate</title>
+  <title>Prepzoa</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="shell" id="shell">
-    <!-- Header / drag bar -->
     <header class="bar drag">
       <div class="brand">
         <span class="logo">◆</span>
-        <span class="name">InterviewMate</span>
-        <span class="status" id="status"><i class="dot"></i><span id="statusText">Idle</span></span>
+        <span class="name">Prepzoa</span>
+        <span class="status" id="status"><i class="dot"></i><span id="statusText">Ready</span></span>
       </div>
       <div class="bar-actions no-drag">
-        <button class="stopbtn" id="btnStop" title="Stop (Esc / ⌘⇧X)" hidden>■ Stop</button>
+        <button class="stopbtn" id="btnStop" title="Stop (Esc)" hidden>■ Stop</button>
         <button class="icon" id="btnMin" title="Minimize">–</button>
+        <button class="icon" id="btnMax" title="Maximize">□</button>
         <button class="icon" id="btnClose" title="Quit">×</button>
       </div>
     </header>
 
     <nav class="tabs no-drag">
-      <button class="tab active" data-view="live">Viva</button>
+      <button class="tab active" data-view="interview">Mock Interview</button>
       <button class="tab" data-view="mcq">MCQ</button>
-      <button class="tab" data-view="demo">Demo</button>
       <button class="tab" data-view="history">History</button>
       <button class="tab" data-view="settings">Settings</button>
     </nav>
 
     <div class="banner" id="banner" hidden></div>
 
-    <!-- LIVE -->
-    <section class="view" id="view-live">
-      <div class="controls">
-        <button class="primary" id="btnListen">● Start listening</button>
-        <button class="ghost" id="btnShot" title="Cmd+Shift+S">📷 Solve screen</button>
-        <button class="ghost" id="btnNew" title="Save and start new session">＋ New</button>
+    <!-- MOCK INTERVIEW -->
+    <section class="view" id="view-interview">
+      <!-- setup -->
+      <div class="card" id="ivSetup">
+        <h3>Mock interview practice</h3>
+        <p class="muted">An AI interviewer asks you questions. Answer in <b>your own words</b> by speaking into the mic or typing, then get a score, feedback and a stronger version of your answer.</p>
+        <div class="grid2">
+          <label class="fld">Focus
+            <select id="ivFocus">
+              <option>Mixed (HR + technical)</option>
+              <option>HR / behavioural</option>
+              <option>Technical (CS fundamentals)</option>
+              <option>Projects from my resume</option>
+              <option>Data Structures &amp; Algorithms</option>
+              <option>Web development</option>
+              <option value="custom">Custom…</option>
+            </select>
+          </label>
+          <label class="fld">Questions
+            <select id="ivCount"><option>3</option><option selected>5</option><option>8</option><option>10</option></select>
+          </label>
+          <label class="fld">Difficulty
+            <select id="ivDiff"><option>Easy</option><option selected>Medium</option><option>Hard</option></select>
+          </label>
+          <label class="fld">Interviewer voice
+            <select id="ivVoice"><option value="on" selected>Read questions aloud</option><option value="off">Text only</option></select>
+          </label>
+        </div>
+        <input id="ivCustom" placeholder="Custom focus, e.g. React, SQL joins, Java OOP" hidden />
+        <div class="row">
+          <button class="primary" id="ivStart">Start interview</button>
+        </div>
+        <p class="muted small">Tip: add your resume and job description in Settings to get questions tailored to your profile.</p>
       </div>
-      <div class="meters">
-        <div class="meter"><label>Interviewer</label><div class="track"><div class="fill" id="meterSys"></div></div></div>
-        <div class="meter"><label>You</label><div class="track"><div class="fill" id="meterMic"></div></div></div>
-      </div>
-      <div class="feed" id="feed">
-        <div class="empty" id="empty">
-          <p><b>Start listening</b> dabao, phir Zoom/Meet call chalao.</p>
-          <p>Interviewer ka sawaal khatam hote hi yahan short jawab aayega.</p>
-          <p class="muted">Shortcuts: ⌘⇧L listen · ⌘⇧↩ answer now · ⌘⇧S solve screen · Esc/⌘⇧X stop · ⌘⇧H hide · ⌘⇧M click-through · ⌘⇧ arrows move</p>
+
+      <!-- running -->
+      <div class="iv" id="ivRun" hidden>
+        <div class="quiz-top">
+          <span id="ivProgress">Q 1/5</span>
+          <span class="muted" id="ivTimer">00:00</span>
+          <span class="score" id="ivAvg">Avg –</span>
+        </div>
+        <div class="pbar"><div id="ivBar"></div></div>
+
+        <div class="qcard">
+          <div class="qtype" id="ivType">technical</div>
+          <div class="qtext" id="ivQ"></div>
+          <div class="row">
+            <button class="ghost" id="ivSpeak">🔊 Repeat question</button>
+            <button class="ghost" id="ivHint">💡 Hint</button>
+          </div>
+          <div class="explain" id="ivHintOut" hidden></div>
+        </div>
+
+        <div class="answerbox">
+          <div class="row between">
+            <b>Your answer</b>
+            <span class="muted small" id="recState"></span>
+          </div>
+          <textarea id="ivAnswer" rows="5" placeholder="Speak (🎙 Record) or type your answer here…"></textarea>
+          <div class="meter"><div class="track"><div class="fill" id="meterMic"></div></div></div>
+          <div class="row">
+            <button class="ghost" id="ivRec">🎙 Record</button>
+            <span class="spacer"></span>
+            <button class="ghost" id="ivSkip">Skip</button>
+            <button class="primary" id="ivSubmit">Submit for review</button>
+          </div>
+        </div>
+
+        <div class="qa review-card" id="ivReview" hidden>
+          <div class="q"><span class="tag">★</span><span class="qt">Coach review</span></div>
+          <div class="a" id="ivReviewText"></div>
+        </div>
+
+        <div class="row quiz-actions">
+          <button class="ghost" id="ivEnd">End interview</button>
+          <span class="spacer"></span>
+          <button class="primary" id="ivNext" disabled>Next question →</button>
         </div>
       </div>
-      <form class="ask" id="askForm">
-        <input id="askInput" placeholder="Sawaal type karo ya live sunne do…" autocomplete="off" />
-        <button class="primary" type="submit">Answer</button>
-      </form>
+
+      <!-- result -->
+      <div class="card" id="ivResult" hidden>
+        <h3 id="ivResTitle">Interview complete</h3>
+        <div class="stats" id="ivStats"></div>
+        <div class="feed" id="ivSummary"></div>
+        <div class="row">
+          <button class="primary" id="ivOverall">Get overall feedback</button>
+          <button class="ghost" id="ivAgain">New interview</button>
+        </div>
+      </div>
     </section>
 
     <!-- MCQ -->
     <section class="view" id="view-mcq" hidden>
-      <!-- quick answer -->
-      <div class="card quick" id="mcqQuickCard">
-        <div class="row between">
-          <h3>⚡ Quick Answer</h3>
-          <span class="muted small">⌘⇧A screen · ⌘⇧V clipboard</span>
-        </div>
-        <textarea id="qaText" rows="3" placeholder="Question + options paste karo (A/B/C/D)…"></textarea>
-        <div class="row">
-          <button class="primary" id="qaAsk">Get answer</button>
-          <button class="ghost" id="qaScreen">📷 Read screen</button>
-          <button class="ghost" id="qaClear">Clear</button>
-        </div>
-        <div class="qa-out" id="qaOut" hidden>
-          <div class="letter" id="qaLetter">B</div>
-          <div class="qa-info">
-            <div class="qa-ans" id="qaAns"></div>
-            <div class="muted small" id="qaWhy"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- setup -->
       <div class="card" id="mcqSetup">
         <h3>MCQ practice</h3>
-        <p class="muted">Quiz shuru karo. Khud answer do, ya <b>Auto-Solve</b> dabao: AI har sawaal padhega, answer chunega aur apne aap next pe jayega.</p>
+        <p class="muted">Pick a topic and take the quiz. The correct option and an explanation appear after each answer. Keys: A–D or 1–4, Enter = next.</p>
         <div class="grid2">
           <label class="fld">Topic
             <select id="mcqTopic">
@@ -111,13 +157,9 @@
           </label>
         </div>
         <input id="mcqCustom" placeholder="Custom topic, e.g. React hooks, Python basics" hidden />
-        <div class="row">
-          <button class="primary" id="mcqStart">Start quiz</button>
-          <button class="ghost" id="mcqStartAuto">▶ Start with Auto-Solve</button>
-        </div>
+        <div class="row"><button class="primary" id="mcqStart">Start quiz</button></div>
       </div>
 
-      <!-- quiz -->
       <div class="quiz" id="mcqQuiz" hidden>
         <div class="quiz-top">
           <span id="mcqProgress">Q 1/10</span>
@@ -129,15 +171,12 @@
         <div class="opts" id="mcqOpts"></div>
         <div class="explain" id="mcqExplain" hidden></div>
         <div class="row quiz-actions">
-          <button class="ghost" id="mcqAuto">🤖 Auto-Solve</button>
-          <button class="ghost" id="mcqAiOne">✨ AI answer this</button>
-          <span class="spacer"></span>
           <button class="ghost" id="mcqEnd">Finish</button>
+          <span class="spacer"></span>
           <button class="primary" id="mcqNext">Next →</button>
         </div>
       </div>
 
-      <!-- result -->
       <div class="card" id="mcqResult" hidden>
         <h3 id="mcqResTitle">Result</h3>
         <div class="stats" id="mcqStats"></div>
@@ -146,21 +185,6 @@
           <button class="primary" id="mcqRetry">Retry same quiz</button>
           <button class="ghost" id="mcqNew">New quiz</button>
         </div>
-      </div>
-    </section>
-
-    <!-- DEMO -->
-    <section class="view" id="view-demo" hidden>
-      <div class="card">
-        <h3>Demo mode</h3>
-        <p class="muted">AI interviewer sawaal bolega (Mac ki awaaz mein), aur app usi time short jawab dikhayegi. College demo ke liye kisi aur insaan ki zaroorat nahi.</p>
-        <div class="row">
-          <button class="primary" id="btnDemoLoad">Generate questions</button>
-          <button class="ghost" id="btnDemoNext" disabled>▶ Next question</button>
-          <button class="ghost" id="btnDemoAll" disabled>▶▶ Run all</button>
-        </div>
-        <ol class="qlist" id="demoList"></ol>
-        <p class="muted small">Tip: real-audio demo ke liye Live tab mein listening on karo aur YouTube pe koi mock interview video chalao. App video ki awaaz sunke jawab degi.</p>
       </div>
     </section>
 
@@ -183,34 +207,36 @@
         <fieldset>
           <legend>OpenAI</legend>
           <label>API key <span class="muted" id="keyState"></span>
-            <input type="password" name="apiKey" placeholder="sk-…  (khali chhodo to purani key rahegi)" autocomplete="off" />
+            <input type="password" name="apiKey" placeholder="sk-…  (leave empty to keep the saved key)" autocomplete="off" />
           </label>
+          <div class="row"><button type="button" class="link" id="btnClearKey">Remove saved key</button>
+            <span class="muted small">Your key is stored encrypted on this computer.</span></div>
           <div class="grid2">
-            <label>Transcription model
+            <label>Question / MCQ model
+              <select name="chatModel">
+                <option value="gpt-4.1-mini">gpt-4.1-mini (cheaper, faster)</option>
+                <option value="gpt-4.1">gpt-4.1</option>
+                <option value="gpt-4o-mini">gpt-4o-mini</option>
+              </select>
+            </label>
+            <label>Coach (review) model
+              <select name="coachModel">
+                <option value="gpt-4.1">gpt-4.1 (better feedback)</option>
+                <option value="gpt-4.1-mini">gpt-4.1-mini (cheaper)</option>
+                <option value="gpt-4o">gpt-4o</option>
+              </select>
+            </label>
+            <label>Speech-to-text model
               <select name="transcribeModel">
-                <option value="gpt-4o-mini-transcribe">gpt-4o-mini-transcribe (sasta)</option>
+                <option value="gpt-4o-mini-transcribe">gpt-4o-mini-transcribe (cheaper)</option>
                 <option value="gpt-4o-transcribe">gpt-4o-transcribe (accurate)</option>
                 <option value="whisper-1">whisper-1</option>
               </select>
             </label>
-            <label>Answer model
-              <select name="answerModel">
-                <option value="gpt-4.1-mini">gpt-4.1-mini (sasta, tez)</option>
-                <option value="gpt-4.1">gpt-4.1 (better)</option>
-                <option value="gpt-4o-mini">gpt-4o-mini</option>
-              </select>
-            </label>
-            <label>Screenshot / feedback model
-              <select name="smartModel">
-                <option value="gpt-4.1">gpt-4.1</option>
-                <option value="gpt-4.1-mini">gpt-4.1-mini</option>
-                <option value="gpt-4o">gpt-4o</option>
-              </select>
-            </label>
-            <label>Call language
+            <label>Language you will speak
               <select name="language">
-                <option value="auto">Auto</option>
                 <option value="en">English</option>
+                <option value="auto">Auto-detect</option>
                 <option value="hi">Hindi</option>
               </select>
             </label>
@@ -218,54 +244,17 @@
         </fieldset>
 
         <fieldset>
-          <legend>Answer style</legend>
-          <div class="grid2">
-            <label>Length
-              <select name="answerStyle">
-                <option value="short">Short (2–4 lines)</option>
-                <option value="medium">Medium (4–6 lines)</option>
-              </select>
-            </label>
-            <label>Answer language
-              <select name="answerLanguage">
-                <option value="english">Simple English</option>
-                <option value="hinglish">Hinglish</option>
-              </select>
-            </label>
-          </div>
-          <label>Extra instructions
-            <textarea name="extraInstructions" rows="2" placeholder="e.g. Mera naam Vishal hai, B.Tech final year, React + Node pe kaam kiya hai"></textarea>
+          <legend>Profile</legend>
+          <label>Target role
+            <input name="role" placeholder="e.g. Fresher software developer, Data analyst intern" />
           </label>
-        </fieldset>
-
-        <fieldset>
-          <legend>Context</legend>
-          <label>Resume <button type="button" class="link" id="btnResumeFile">.txt/.md file load karo</button>
-            <textarea name="resume" rows="5" placeholder="Resume ka text yahan paste karo"></textarea>
+          <label>Resume <button type="button" class="link" id="btnResumeFile">Load .txt/.md file</button>
+            <textarea name="resume" rows="5" placeholder="Paste your resume text here"></textarea>
           </label>
           <input type="file" id="resumeFile" accept=".txt,.md,.markdown" hidden />
           <label>Job description
-            <textarea name="jobDescription" rows="4" placeholder="Job description paste karo"></textarea>
+            <textarea name="jobDescription" rows="4" placeholder="Paste the job description here"></textarea>
           </label>
-        </fieldset>
-
-        <fieldset>
-          <legend>Listening</legend>
-          <label class="check"><input type="checkbox" name="captureSystem" /> Interviewer ki awaaz suno (system audio)</label>
-          <label class="check"><input type="checkbox" name="captureMic" /> Meri awaaz bhi transcript karo (mic, feedback ke liye, extra kharcha)</label>
-          <label class="check"><input type="checkbox" name="autoAnswer" /> Sawaal khatam hote hi auto-answer</label>
-          <label>Silence before answering: <b id="silenceVal"></b> ms
-            <input type="range" name="silenceMs" min="500" max="2000" step="100" />
-          </label>
-        </fieldset>
-
-        <fieldset>
-          <legend>Window</legend>
-          <label>Opacity: <b id="opacityVal"></b>
-            <input type="range" name="opacity" min="0.35" max="1" step="0.01" />
-          </label>
-          <label class="check"><input type="checkbox" name="privacyMode" /> Privacy mode (window screen share / recording mein nahi dikhegi)</label>
-          <label class="check"><input type="checkbox" id="clickThrough" /> Click-through (peeche wali window pe click ho) · wapas: ⌘⇧M</label>
         </fieldset>
 
         <div class="row end">
@@ -277,8 +266,8 @@
   </div>
 
   <script src="markdown.js"></script>
-  <script src="audio.js"></script>
   <script src="app.js"></script>
+  <script src="interview.js"></script>
   <script src="mcq-bank.js"></script>
   <script src="mcq.js"></script>
 </body>
