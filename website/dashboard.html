@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard – Prepzoa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap">
+<link rel="stylesheet" href="assets/pz.css">
+</head>
+<body>
+<div class="pz-glow" aria-hidden="true"></div>
+<div class="pz-nav"><div class="pz-nav-in">
+  <a class="pz-logo" href="index.html"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26"><rect width="26" height="26" rx="8" fill="#FFFFFF"></rect><rect x="10" y="5" width="6" height="10" rx="3" fill="#050505"></rect><path d="M7.5 12.5a5.5 5.5 0 0 0 11 0M13 18v3" stroke="#050505" stroke-width="2" fill="none" stroke-linecap="round"></path></svg>Prepzoa</a>
+  <div class="pz-nav-r"><span class="pz-chip" id="navId">…</span><button class="pz-btn ghost sm" id="logout">Log out</button></div>
+</div></div>
+
+<main class="pz-wrap wide">
+  <div id="loading" style="display:flex;justify-content:center;padding:80px"><span class="pz-spin"></span></div>
+  <div class="pz-msg" id="pageMsg" hidden style="margin-bottom:18px"></div>
+
+  <div id="dash" hidden>
+    <h1 class="pz-h" id="hello">Hi</h1>
+    <p class="pz-sub">Your member ID is <span class="pz-chip" id="memberId"></span></p>
+
+    <div class="pz-grid">
+      <!-- Trial -->
+      <section class="pz-card c-4">
+        <h2>Free trial</h2>
+        <div class="pz-big" id="daysLeft">–</div>
+        <div class="pz-muted" id="daysLabel">days left</div>
+        <div class="pz-bar"><i id="trialBar" style="width:0%"></i></div>
+        <div class="pz-muted" id="trialEnds"></div>
+      </section>
+
+      <!-- Preparing for -->
+      <section class="pz-card c-8">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <h2 style="margin:0">Preparing for</h2>
+          <button class="pz-btn ghost sm" id="editBtn">Edit details</button>
+        </div>
+        <div style="margin:14px 0 8px"><span class="pz-tag" id="purpose"></span></div>
+        <div style="font-size:20px;font-weight:600;margin-bottom:6px" id="title"></div>
+        <p style="margin:0;color:#BDBDBD;white-space:pre-wrap" id="desc"></p>
+      </section>
+
+      <!-- Get the app -->
+      <section class="pz-card c-6">
+        <h2>Get the app</h2>
+        <p class="pz-muted" style="margin:0 0 4px">Practise mock interviews and vivas on your computer.</p>
+        <div class="pz-actions">
+          <a class="pz-btn" id="dlMac" href="#" download>Download for Mac</a>
+          <a class="pz-btn ghost" id="dlWin" href="#" download>Download for Windows</a>
+        </div>
+      </section>
+
+      <!-- Portfolio -->
+      <section class="pz-card c-6">
+        <h2>Portfolio</h2>
+        <div id="pfNone" class="pz-muted">No PDF uploaded yet.</div>
+        <div id="pfHave" hidden style="display:flex;align-items:center;gap:12px">
+          <span style="width:40px;height:40px;border-radius:10px;background:#1A1A1A;display:grid;place-items:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span>
+          <div><b>portfolio.pdf</b><div class="pz-muted">Private: only you can open it</div></div>
+        </div>
+        <div class="pz-actions">
+          <button class="pz-btn ghost sm" id="pfView" hidden>View PDF</button>
+          <label class="pz-btn ghost sm" style="cursor:pointer"><span id="pfUpLabel">Upload PDF</span><input type="file" id="pfFile" accept="application/pdf,.pdf" hidden></label>
+        </div>
+        <div class="pz-msg" id="pfMsg" hidden style="margin-top:12px"></div>
+      </section>
+
+      <!-- Account -->
+      <section class="pz-card c-6">
+        <h2>Account</h2>
+        <dl class="pz-kv">
+          <dt>Name</dt><dd id="name"></dd>
+          <dt>Email</dt><dd id="email"></dd>
+          <dt>Phone</dt><dd id="phone"></dd>
+          <dt>Member since</dt><dd id="since"></dd>
+        </dl>
+      </section>
+
+      <!-- Password -->
+      <section class="pz-card c-6">
+        <h2>Change password</h2>
+        <form class="pz-form" id="pwForm" novalidate>
+          <div class="pz-msg" id="pwMsg" hidden></div>
+          <label class="pz-f">New password <span class="hint">At least 8 characters</span>
+            <span class="pz-pw"><input class="pz-in" name="password" type="password" minlength="8" autocomplete="new-password"><button type="button" class="pz-eye">Show</button></span>
+          </label>
+          <label class="pz-f">Confirm new password
+            <span class="pz-pw"><input class="pz-in" name="password2" type="password" minlength="8" autocomplete="new-password"><button type="button" class="pz-eye">Show</button></span>
+          </label>
+          <div><button class="pz-btn sm" id="pwBtn" type="submit">Update password</button></div>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- Edit details -->
+<div class="pz-modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <form class="pz-card pz-form" id="editForm" novalidate>
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="editTitle" style="margin:0">Edit details</h2><button type="button" class="pz-link" id="editClose">Close</button></div>
+    <div class="pz-msg" id="editMsg" hidden></div>
+    <div class="pz-f">Preparing for
+      <div class="pz-seg">
+        <label><input type="radio" name="purpose" value="interview"><span>Interview</span></label>
+        <label><input type="radio" name="purpose" value="viva"><span>Viva</span></label>
+        <label><input type="radio" name="purpose" value="other"><span>Other</span></label>
+      </div>
+    </div>
+    <label class="pz-f" id="eOtherWrap">Tell us what it is<input class="pz-in" name="purpose_other" maxlength="120"></label>
+    <label class="pz-f">Title<input class="pz-in" name="title" maxlength="150"></label>
+    <label class="pz-f">Description<textarea class="pz-ta" name="description" maxlength="2000"></textarea></label>
+    <div class="pz-row">
+      <label class="pz-f">Full name<input class="pz-in" name="full_name" maxlength="120"></label>
+      <label class="pz-f">Phone<input class="pz-in" name="phone" type="tel" maxlength="20"></label>
+    </div>
+    <button class="pz-btn block" id="editSave" type="submit">Save changes</button>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="assets/pz.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var user = null, profile = null;
+  var PURPOSE = { interview: 'Interview', viva: 'Viva', other: 'Other' };
+  PZ.eyes();
+  $('dlMac').href = PZ.DOWNLOADS + 'Prepzoa-2.0.0-mac-x64.dmg';
+  $('dlWin').href = PZ.DOWNLOADS + 'Prepzoa.exe';
+
+  function fmtDate(d) { return new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
+
+  function render() {
+    var p = profile;
+    $('hello').textContent = 'Hi ' + ((p.full_name || '').split(' ')[0] || 'there');
+    $('memberId').textContent = p.member_id;
+    $('navId').textContent = p.member_id;
+    $('purpose').textContent = p.purpose === 'other' && p.purpose_other ? p.purpose_other : PURPOSE[p.purpose];
+    $('title').textContent = p.title || 'Add a title';
+    $('desc').textContent = p.description || '';
+    $('name').textContent = p.full_name || '–';
+    $('email').textContent = p.email;
+    $('phone').textContent = p.phone || '–';
+    $('since').textContent = fmtDate(p.created_at);
+    var start = new Date(p.trial_started_at).getTime(), end = new Date(p.trial_ends_at).getTime(), now = Date.now();
+    var left = Math.max(0, Math.ceil((end - now) / 86400000));
+    $('daysLeft').textContent = left;
+    $('daysLabel').textContent = left === 1 ? 'day left' : 'days left';
+    $('trialBar').style.width = Math.min(100, Math.max(0, (now - start) / (end - start) * 100)) + '%';
+    $('trialEnds').textContent = (left ? 'Trial ends ' : 'Trial ended ') + fmtDate(p.trial_ends_at);
+    var has = !!p.portfolio_path;
+    $('pfNone').hidden = has; $('pfHave').hidden = !has; $('pfView').hidden = !has;
+    $('pfHave').style.display = has ? 'flex' : 'none';
+    $('pfUpLabel').textContent = has ? 'Replace PDF' : 'Upload PDF';
+  }
+
+  async function loadProfile() {
+    var r = await PZ.sb.from('prepzoa_profiles').select('*').eq('id', user.id).maybeSingle();
+    if (r.error) throw r.error;
+    return r.data;
+  }
+
+  async function uploadPending() {
+    try {
+      var pending = await PZ.idb.get('portfolio');
+      if (!pending || !pending.file || pending.email !== (user.email || '').toLowerCase()) return;
+      PZ.msg($('pfMsg'), 'Uploading the PDF you chose at sign-up…', 'info');
+      await PZ.uploadPortfolio(user.id, pending.file);
+      await PZ.idb.del('portfolio');
+      profile = await loadProfile();
+      PZ.msg($('pfMsg'), 'Portfolio uploaded.', 'ok');
+    } catch (e) { PZ.msg($('pfMsg'), 'Could not upload your PDF: ' + PZ.friendly(e)); }
+  }
+
+  async function init() {
+    var s = await PZ.sb.auth.getSession();
+    if (!s.data.session) { location.replace(PZ.page('login.html')); return; }
+    user = s.data.session.user;
+    try { profile = await loadProfile(); }
+    catch (e) { $('loading').hidden = true; PZ.msg($('pageMsg'), PZ.friendly(e)); return; }
+    $('loading').hidden = true;
+    if (!profile) {
+      PZ.msg($('pageMsg'), 'This login is not a Prepzoa account. Log out and start a free trial with a different email.');
+      return;
+    }
+    $('dash').hidden = false;
+    render();
+    if (!profile.portfolio_path) { await uploadPending(); render(); }
+  }
+
+  $('logout').onclick = async function () { await PZ.sb.auth.signOut(); location.replace(PZ.page('login.html')); };
+
+  // Portfolio
+  $('pfView').onclick = async function () {
+    var w = window.open('', '_blank');
+    var r = await PZ.sb.storage.from(PZ.BUCKET).createSignedUrl(profile.portfolio_path, 120);
+    if (r.error) { w && w.close(); PZ.msg($('pfMsg'), PZ.friendly(r.error)); return; }
+    if (w) w.location = r.data.signedUrl; else location.href = r.data.signedUrl;
+  };
+  $('pfFile').onchange = async function (e) {
+    var file = e.target.files[0]; e.target.value = '';
+    var err = PZ.checkPdf(file);
+    if (err) { PZ.msg($('pfMsg'), err); return; }
+    PZ.msg($('pfMsg'), 'Uploading…', 'info');
+    try { await PZ.uploadPortfolio(user.id, file); profile = await loadProfile(); render(); PZ.msg($('pfMsg'), 'Portfolio saved.', 'ok'); }
+    catch (ex) { PZ.msg($('pfMsg'), PZ.friendly(ex)); }
+  };
+
+  // Edit details
+  var ef = $('editForm');
+  function syncOther() { $('eOtherWrap').hidden = ef.purpose.value !== 'other'; }
+  ef.querySelectorAll('input[name=purpose]').forEach(function (r) { r.onchange = syncOther; });
+  $('editBtn').onclick = function () {
+    ['purpose_other', 'title', 'description', 'full_name', 'phone'].forEach(function (k) { ef[k].value = profile[k] || ''; });
+    ef.purpose.value = profile.purpose; syncOther(); PZ.msg($('editMsg'), '');
+    $('editModal').classList.add('open'); ef.title.focus();
+  };
+  function closeEdit() { $('editModal').classList.remove('open'); }
+  $('editClose').onclick = closeEdit;
+  $('editModal').onclick = function (e) { if (e.target.id === 'editModal') closeEdit(); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeEdit(); });
+  ef.onsubmit = async function (e) {
+    e.preventDefault();
+    var v = function (n) { return (ef[n].value || '').trim(); };
+    if (!v('title')) { PZ.msg($('editMsg'), 'Please add a title.'); return; }
+    if (v('phone') && !/^[+0-9 ()-]{7,20}$/.test(v('phone'))) { PZ.msg($('editMsg'), 'Please enter a valid phone number.'); return; }
+    PZ.busy($('editSave'), true, 'Saving…');
+    var r = await PZ.sb.from('prepzoa_profiles').update({
+      purpose: ef.purpose.value, purpose_other: ef.purpose.value === 'other' ? v('purpose_other') : '',
+      title: v('title'), description: v('description'), full_name: v('full_name'), phone: v('phone')
+    }).eq('id', user.id).select().single();
+    PZ.busy($('editSave'), false);
+    if (r.error) { PZ.msg($('editMsg'), PZ.friendly(r.error)); return; }
+    profile = r.data; render(); closeEdit();
+  };
+
+  // Change password
+  $('pwForm').onsubmit = async function (e) {
+    e.preventDefault();
+    var f = e.target, m = $('pwMsg');
+    if (f.password.value.length < 8) { PZ.msg(m, 'Password must be at least 8 characters.'); return; }
+    if (f.password.value !== f.password2.value) { PZ.msg(m, 'Passwords do not match.'); return; }
+    PZ.busy($('pwBtn'), true, 'Updating…');
+    var r = await PZ.sb.auth.updateUser({ password: f.password.value });
+    PZ.busy($('pwBtn'), false);
+    if (r.error) { PZ.msg(m, PZ.friendly(r.error)); return; }
+    f.reset(); PZ.msg(m, 'Password updated.', 'ok');
+  };
+
+  init();
+})();
+</script>
+</body>
+</html>

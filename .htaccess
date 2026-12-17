@@ -4,7 +4,9 @@ DirectoryIndex website/index.html
 
 RewriteEngine On
 RewriteRule ^$ website/index.html [L]
-RewriteRule ^(index|light)\.html$ website/$1.html [L]
+RewriteRule ^(index|light|signup|login|dashboard)\.html$ website/$1.html [L]
+RewriteRule ^(signup|login|dashboard)/?$ website/$1.html [L]
+RewriteRule ^assets/(.+)$ website/assets/$1 [L]
 
 # Keep the desktop app's source and Git data off the public site.
 RedirectMatch 404 /\.git

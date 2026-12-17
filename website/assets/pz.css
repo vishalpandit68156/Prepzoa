@@ -1,0 +1,75 @@
+/* Prepzoa account pages: sign-up, login, dashboard */
+*{box-sizing:border-box}
+html,body{margin:0;background:#050505;color:#F5F5F5;font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.5}
+a{color:#D4D4D4;text-decoration:none}a:hover{color:#FFF}
+[hidden]{display:none!important}
+.pz-nav{position:sticky;top:0;z-index:20;background:rgba(5,5,5,.75);backdrop-filter:blur(12px);border-bottom:1px solid #1A1A1A}
+.pz-nav-in{max-width:1100px;margin:0 auto;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pz-logo{display:flex;align-items:center;gap:10px;color:#FFF!important;font-weight:600;font-size:18px}
+.pz-nav-r{display:flex;align-items:center;gap:10px;font-size:14px}
+.pz-wrap{max-width:560px;margin:0 auto;padding:48px 20px 80px}
+.pz-wrap.wide{max-width:1100px}
+.pz-glow{position:fixed;left:50%;top:-300px;width:900px;height:900px;margin-left:-450px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.07),transparent 60%);pointer-events:none;z-index:-1}
+h1.pz-h{margin:0 0 6px;font-size:clamp(30px,4vw,40px);line-height:1.1;letter-spacing:-.03em;font-weight:600;background:linear-gradient(180deg,#FFF 40%,#9A9A9A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pz-sub{margin:0 0 28px;color:#A3A3A3}
+.pz-card{background:linear-gradient(180deg,#141414,#0B0B0B);border:1px solid #222;border-radius:20px;padding:24px}
+.pz-card h2{margin:0 0 14px;font-size:16px;font-weight:600}
+.pz-form{display:flex;flex-direction:column;gap:16px}
+.pz-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.pz-row{grid-template-columns:1fr}}
+.pz-f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#BDBDBD;font-weight:500}
+.pz-f .hint{font-weight:400;color:#7A7A7A;font-size:12px}
+.pz-in,.pz-ta,.pz-sel{width:100%;background:#0E0E0E;border:1px solid #2A2A2A;color:#F5F5F5;border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;outline:none;transition:border-color .2s}
+.pz-in:focus,.pz-ta:focus,.pz-sel:focus{border-color:#8A8A8A}
+.pz-ta{resize:vertical;min-height:96px}
+.pz-pw{position:relative}
+.pz-pw .pz-in{padding-right:64px}
+.pz-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#9A9A9A;font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:6px 8px;border-radius:8px}
+.pz-eye:hover{color:#FFF;background:#1A1A1A}
+.pz-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pz-seg label{position:relative;cursor:pointer}
+.pz-seg input{position:absolute;opacity:0;pointer-events:none}
+.pz-seg span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border:1px solid #2A2A2A;border-radius:12px;background:#0E0E0E;color:#D4D4D4;font-weight:600;font-size:14px;text-align:center;transition:all .2s}
+.pz-seg span small{font-weight:400;font-size:11px;color:#7A7A7A}
+.pz-seg input:checked+span{background:#FFF;color:#050505;border-color:#FFF}
+.pz-seg input:checked+span small{color:#4A4A4A}
+.pz-seg input:focus-visible+span{outline:2px solid #FFF;outline-offset:2px}
+.pz-file{display:flex;align-items:center;gap:12px;padding:16px;border:1px dashed #3A3A3A;border-radius:14px;background:#0B0B0B;cursor:pointer;transition:border-color .2s}
+.pz-file:hover,.pz-file.drag{border-color:#BDBDBD}
+.pz-file input{display:none}
+.pz-file .ic{width:40px;height:40px;flex:none;border-radius:10px;background:#1A1A1A;display:grid;place-items:center}
+.pz-file b{display:block;color:#F5F5F5;font-size:14px}
+.pz-file small{color:#7A7A7A;font-size:12px}
+.pz-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:999px;border:0;background:#FFF;color:#050505!important;font:inherit;font-weight:600;font-size:15px;cursor:pointer;box-shadow:0 0 30px rgba(255,255,255,.18);transition:transform .15s,opacity .2s}
+.pz-btn:hover{transform:translateY(-1px)}
+.pz-btn:disabled{opacity:.5;cursor:default;transform:none}
+.pz-btn.ghost{background:transparent;color:#F5F5F5!important;border:1px solid #2E2E2E;box-shadow:none}
+.pz-btn.ghost:hover{border-color:#6A6A6A}
+.pz-btn.sm{padding:8px 14px;font-size:13px}
+.pz-btn.block{width:100%}
+.pz-msg{padding:12px 14px;border-radius:12px;font-size:14px;border:1px solid}
+.pz-msg.err{background:rgba(255,90,90,.08);border-color:rgba(255,90,90,.35);color:#FF9A9A}
+.pz-msg.ok{background:rgba(120,230,170,.08);border-color:rgba(120,230,170,.35);color:#9AF0C0}
+.pz-msg.info{background:#111;border-color:#2A2A2A;color:#D4D4D4}
+.pz-alt{text-align:center;color:#8A8A8A;font-size:14px;margin-top:18px}
+.pz-alt a{color:#FFF;text-decoration:underline}
+.pz-link{background:none;border:0;padding:0;color:#BDBDBD;font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+.pz-link:hover{color:#FFF}
+/* dashboard */
+.pz-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+.c-12{grid-column:span 12}.c-8{grid-column:span 8}.c-6{grid-column:span 6}.c-4{grid-column:span 4}
+@media(max-width:900px){.c-8,.c-6,.c-4{grid-column:span 12}}
+.pz-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid #2A2A2A;background:#111;font-size:12px;color:#D4D4D4;font-family:"JetBrains Mono",ui-monospace,monospace}
+.pz-kv{display:grid;grid-template-columns:120px 1fr;gap:10px 14px;font-size:14px}
+.pz-kv dt{color:#7A7A7A}.pz-kv dd{margin:0;color:#F5F5F5;word-break:break-word}
+.pz-big{font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.pz-bar{height:6px;border-radius:6px;background:#1E1E1E;overflow:hidden;margin:14px 0 8px}
+.pz-bar i{display:block;height:100%;background:linear-gradient(90deg,#9A9A9A,#FFF);border-radius:6px}
+.pz-muted{color:#8A8A8A;font-size:13px}
+.pz-tag{display:inline-block;padding:3px 10px;border-radius:999px;background:#FFF;color:#050505;font-size:12px;font-weight:600;text-transform:capitalize}
+.pz-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.pz-modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
+.pz-modal.open{display:flex}
+.pz-modal .pz-card{width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.pz-spin{width:18px;height:18px;border:2px solid #333;border-top-color:#FFF;border-radius:50%;animation:pzs 0.8s linear infinite;display:inline-block}
+@keyframes pzs{to{transform:rotate(360deg)}}

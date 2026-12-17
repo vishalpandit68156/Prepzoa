@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in – Prepzoa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap">
+<link rel="stylesheet" href="assets/pz.css">
+</head>
+<body>
+<div class="pz-glow" aria-hidden="true"></div>
+<div class="pz-nav"><div class="pz-nav-in">
+  <a class="pz-logo" href="index.html"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26"><rect width="26" height="26" rx="8" fill="#FFFFFF"></rect><rect x="10" y="5" width="6" height="10" rx="3" fill="#050505"></rect><path d="M7.5 12.5a5.5 5.5 0 0 0 11 0M13 18v3" stroke="#050505" stroke-width="2" fill="none" stroke-linecap="round"></path></svg>Prepzoa</a>
+  <div class="pz-nav-r"><span class="pz-muted">New here?</span><a class="pz-btn sm" href="signup.html">Start free trial</a></div>
+</div></div>
+
+<main class="pz-wrap" style="max-width:440px">
+  <!-- Log in -->
+  <section id="loginView">
+    <h1 class="pz-h">Welcome back</h1>
+    <p class="pz-sub">Log in to your Prepzoa dashboard.</p>
+    <form class="pz-card pz-form" id="loginForm" novalidate>
+      <div class="pz-msg" id="loginMsg" hidden></div>
+      <label class="pz-f">Email<input class="pz-in" name="email" type="email" autocomplete="email" required></label>
+      <label class="pz-f">Password
+        <span class="pz-pw"><input class="pz-in" name="password" type="password" autocomplete="current-password" required><button type="button" class="pz-eye">Show</button></span>
+      </label>
+      <div style="text-align:right;margin-top:-6px"><button type="button" class="pz-link" id="toForgot">Forgot password?</button></div>
+      <button class="pz-btn block" id="loginBtn" type="submit">Log in</button>
+    </form>
+    <p class="pz-alt">No account yet? <a href="signup.html">Start your free trial</a></p>
+  </section>
+
+  <!-- Forgot password -->
+  <section id="forgotView" hidden>
+    <h1 class="pz-h">Reset password</h1>
+    <p class="pz-sub">Enter your email and we'll send you a link to set a new password.</p>
+    <form class="pz-card pz-form" id="forgotForm" novalidate>
+      <div class="pz-msg" id="forgotMsg" hidden></div>
+      <label class="pz-f">Email<input class="pz-in" name="email" type="email" autocomplete="email" required></label>
+      <button class="pz-btn block" id="forgotBtn" type="submit">Send reset link</button>
+    </form>
+    <p class="pz-alt"><button type="button" class="pz-link" id="backLogin">Back to log in</button></p>
+  </section>
+
+  <!-- Set new password (after clicking the email link) -->
+  <section id="resetView" hidden>
+    <h1 class="pz-h">Set a new password</h1>
+    <p class="pz-sub">Choose a new password for your account.</p>
+    <form class="pz-card pz-form" id="resetForm" novalidate>
+      <div class="pz-msg" id="resetMsg" hidden></div>
+      <label class="pz-f">New password <span class="hint">At least 8 characters</span>
+        <span class="pz-pw"><input class="pz-in" name="password" type="password" minlength="8" autocomplete="new-password" required><button type="button" class="pz-eye">Show</button></span>
+      </label>
+      <label class="pz-f">Confirm new password
+        <span class="pz-pw"><input class="pz-in" name="password2" type="password" minlength="8" autocomplete="new-password" required><button type="button" class="pz-eye">Show</button></span>
+      </label>
+      <button class="pz-btn block" id="resetBtn" type="submit">Save new password</button>
+    </form>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="assets/pz.js"></script>
+<script>
+(function () {
+  var views = ['loginView', 'forgotView', 'resetView'];
+  function show(id) { views.forEach(function (v) { document.getElementById(v).hidden = v !== id; }); }
+  PZ.eyes();
+
+  var recovering = /type=recovery/.test(location.hash) || /reset=1/.test(location.search);
+  if (recovering) show('resetView');
+
+  PZ.sb.auth.onAuthStateChange(function (event) {
+    if (event === 'PASSWORD_RECOVERY') { recovering = true; show('resetView'); }
+  });
+  PZ.sb.auth.getSession().then(function (r) {
+    if (r.data.session && !recovering) location.replace(PZ.page('dashboard.html'));
+  });
+
+  document.getElementById('toForgot').onclick = function () {
+    document.getElementById('forgotForm').email.value = document.getElementById('loginForm').email.value;
+    show('forgotView');
+  };
+  document.getElementById('backLogin').onclick = function () { show('loginView'); };
+
+  document.getElementById('loginForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var f = e.target, m = document.getElementById('loginMsg'), b = document.getElementById('loginBtn');
+    PZ.msg(m, '');
+    if (!f.email.value.trim() || !f.password.value) { PZ.msg(m, 'Enter your email and password.'); return; }
+    PZ.busy(b, true, 'Logging in…');
+    var r = await PZ.sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
+    if (r.error) { PZ.msg(m, PZ.friendly(r.error)); PZ.busy(b, false); return; }
+    location.replace(PZ.page('dashboard.html'));
+  });
+
+  document.getElementById('forgotForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var f = e.target, m = document.getElementById('forgotMsg'), b = document.getElementById('forgotBtn');
+    if (!/^\S+@\S+\.\S+$/.test(f.email.value.trim())) { PZ.msg(m, 'Please enter a valid email.'); return; }
+    PZ.busy(b, true, 'Sending…');
+    var r = await PZ.sb.auth.resetPasswordForEmail(f.email.value.trim(), { redirectTo: PZ.page('login.html?reset=1') });
+    PZ.busy(b, false);
+    if (r.error) PZ.msg(m, PZ.friendly(r.error));
+    else PZ.msg(m, 'If an account exists for this email, a reset link is on its way. Check your inbox.', 'ok');
+  });
+
+  document.getElementById('resetForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var f = e.target, m = document.getElementById('resetMsg'), b = document.getElementById('resetBtn');
+    if (f.password.value.length < 8) { PZ.msg(m, 'Password must be at least 8 characters.'); return; }
+    if (f.password.value !== f.password2.value) { PZ.msg(m, 'Passwords do not match.'); return; }
+    var s = await PZ.sb.auth.getSession();
+    if (!s.data.session) { PZ.msg(m, 'This reset link has expired. Request a new one from "Forgot password?".'); return; }
+    PZ.busy(b, true, 'Saving…');
+    var r = await PZ.sb.auth.updateUser({ password: f.password.value });
+    if (r.error) { PZ.msg(m, PZ.friendly(r.error)); PZ.busy(b, false); return; }
+    PZ.msg(m, 'Password updated. Taking you to your dashboard…', 'ok');
+    setTimeout(function () { location.replace(PZ.page('dashboard.html')); }, 1200);
+  });
+})();
+</script>
+</body>
+</html>

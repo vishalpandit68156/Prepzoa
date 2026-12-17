@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start your free trial – Prepzoa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap">
+<link rel="stylesheet" href="assets/pz.css">
+</head>
+<body>
+<div class="pz-glow" aria-hidden="true"></div>
+<div class="pz-nav"><div class="pz-nav-in">
+  <a class="pz-logo" href="index.html"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26"><rect width="26" height="26" rx="8" fill="#FFFFFF"></rect><rect x="10" y="5" width="6" height="10" rx="3" fill="#050505"></rect><path d="M7.5 12.5a5.5 5.5 0 0 0 11 0M13 18v3" stroke="#050505" stroke-width="2" fill="none" stroke-linecap="round"></path></svg>Prepzoa</a>
+  <div class="pz-nav-r"><span class="pz-muted">Already have an account?</span><a class="pz-btn ghost sm" href="login.html">Log in</a></div>
+</div></div>
+
+<main class="pz-wrap">
+  <h1 class="pz-h">Start your free trial</h1>
+  <p class="pz-sub">7 days free. Tell us what you're preparing for and we'll set up your Prepzoa account.</p>
+
+  <form class="pz-card pz-form" id="form" novalidate>
+    <div class="pz-msg" id="msg" hidden></div>
+
+    <div class="pz-f">What are you preparing for?
+      <div class="pz-seg" role="radiogroup">
+        <label><input type="radio" name="purpose" value="interview" checked><span>Interview<small>Job / internship</small></span></label>
+        <label><input type="radio" name="purpose" value="viva"><span>Viva<small>College / exam</small></span></label>
+        <label><input type="radio" name="purpose" value="other"><span>Other<small>Something else</small></span></label>
+      </div>
+    </div>
+    <label class="pz-f" id="otherWrap" hidden>Tell us what it is
+      <input class="pz-in" name="purpose_other" maxlength="120" placeholder="e.g. Group discussion, client presentation">
+    </label>
+
+    <label class="pz-f">Title
+      <input class="pz-in" name="title" maxlength="150" required placeholder="e.g. Frontend developer interview at TCS">
+    </label>
+    <label class="pz-f">Description <span class="hint">What should Prepzoa know? Role, subject, date, what worries you.</span>
+      <textarea class="pz-ta" name="description" maxlength="2000" placeholder="e.g. Final-year B.Tech, React + Node projects. Interview on 5 Jan, I get nervous in HR questions."></textarea>
+    </label>
+
+    <div class="pz-row">
+      <label class="pz-f">Full name
+        <input class="pz-in" name="full_name" maxlength="120" autocomplete="name" required placeholder="Your name">
+      </label>
+      <label class="pz-f">Phone number
+        <input class="pz-in" name="phone" type="tel" maxlength="20" autocomplete="tel" required placeholder="+91 98765 43210">
+      </label>
+    </div>
+    <label class="pz-f">Email
+      <input class="pz-in" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+    </label>
+    <div class="pz-row">
+      <label class="pz-f">Password
+        <span class="pz-pw"><input class="pz-in" name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"><button type="button" class="pz-eye">Show</button></span>
+      </label>
+      <label class="pz-f">Confirm password
+        <span class="pz-pw"><input class="pz-in" name="password2" type="password" minlength="8" autocomplete="new-password" required placeholder="Type it again"><button type="button" class="pz-eye">Show</button></span>
+      </label>
+    </div>
+
+    <div class="pz-f">Portfolio / resume (PDF)
+      <label class="pz-file" id="drop">
+        <input type="file" name="portfolio" accept="application/pdf,.pdf">
+        <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg></span>
+        <span><b id="fileName">Choose a PDF or drop it here</b><small id="fileInfo">Max 10 MB</small></span>
+      </label>
+    </div>
+
+    <button class="pz-btn block" id="submit" type="submit">Create account &amp; start trial</button>
+    <p class="pz-muted" style="margin:0;text-align:center">Your PDF is private. Only you can see it.</p>
+  </form>
+
+  <div class="pz-card" id="done" hidden style="text-align:center">
+    <h2 style="font-size:22px">Check your email</h2>
+    <p class="pz-sub" style="margin-bottom:16px">We sent a confirmation link to <b id="doneEmail" style="color:#FFF"></b>. Click it to activate your account. Your portfolio PDF will upload automatically the first time you open your dashboard in this browser.</p>
+    <a class="pz-btn" href="login.html">Go to log in</a>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="assets/pz.js"></script>
+<script>
+(function () {
+  var f = document.getElementById('form'), msgEl = document.getElementById('msg'), btn = document.getElementById('submit');
+  var fileIn = f.portfolio, drop = document.getElementById('drop');
+  PZ.eyes();
+
+  PZ.sb.auth.getSession().then(function (r) { if (r.data.session) location.replace(PZ.page('dashboard.html')); });
+
+  f.querySelectorAll('input[name=purpose]').forEach(function (r) {
+    r.addEventListener('change', function () { document.getElementById('otherWrap').hidden = f.purpose.value !== 'other'; });
+  });
+
+  function showFile() {
+    var file = fileIn.files[0];
+    document.getElementById('fileName').textContent = file ? file.name : 'Choose a PDF or drop it here';
+    document.getElementById('fileInfo').textContent = file ? (file.size / 1048576).toFixed(1) + ' MB' : 'Max 10 MB';
+  }
+  fileIn.addEventListener('change', showFile);
+  ['dragenter', 'dragover'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.add('drag'); }); });
+  ['dragleave', 'drop'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.remove('drag'); }); });
+  drop.addEventListener('drop', function (ev) { if (ev.dataTransfer.files.length) { fileIn.files = ev.dataTransfer.files; showFile(); } });
+
+  f.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    PZ.msg(msgEl, '');
+    var v = function (n) { return (f[n].value || '').trim(); };
+    var file = fileIn.files[0];
+    var err =
+      !v('title') ? 'Please add a title.' :
+      (f.purpose.value === 'other' && !v('purpose_other')) ? 'Please tell us what you are preparing for.' :
+      !v('full_name') ? 'Please enter your name.' :
+      !/^[+0-9 ()-]{7,20}$/.test(v('phone')) ? 'Please enter a valid phone number.' :
+      !/^\S+@\S+\.\S+$/.test(v('email')) ? 'Please enter a valid email.' :
+      f.password.value.length < 8 ? 'Password must be at least 8 characters.' :
+      f.password.value !== f.password2.value ? 'Passwords do not match.' :
+      PZ.checkPdf(file);
+    if (err) { PZ.msg(msgEl, err); return; }
+
+    PZ.busy(btn, true, 'Creating your account…');
+    try {
+      var res = await PZ.sb.auth.signUp({
+        email: v('email'),
+        password: f.password.value,
+        options: {
+          emailRedirectTo: PZ.page('dashboard.html'),
+          data: {
+            app: 'prepzoa', full_name: v('full_name'), phone: v('phone'),
+            purpose: f.purpose.value, purpose_other: f.purpose.value === 'other' ? v('purpose_other') : '',
+            title: v('title'), description: v('description')
+          }
+        }
+      });
+      if (res.error) throw res.error;
+      var user = res.data.user;
+      if (user && Array.isArray(user.identities) && user.identities.length === 0) {
+        throw new Error('An account with this email already exists. Log in instead.');
+      }
+      if (res.data.session) {
+        // Signed in straight away: upload the PDF now.
+        PZ.busy(btn, true, 'Uploading your PDF…');
+        try { await PZ.uploadPortfolio(user.id, file); }
+        catch (upErr) { await PZ.idb.put('portfolio', { email: v('email').toLowerCase(), file: file }); }
+        location.replace(PZ.page('dashboard.html'));
+        return;
+      }
+      // Email confirmation needed: keep the PDF in this browser until first login.
+      try { await PZ.idb.put('portfolio', { email: v('email').toLowerCase(), file: file }); } catch (_) {}
+      f.hidden = true;
+      document.getElementById('doneEmail').textContent = v('email');
+      document.getElementById('done').hidden = false;
+      scrollTo(0, 0);
+    } catch (ex) {
+      PZ.msg(msgEl, PZ.friendly(ex));
+      PZ.busy(btn, false);
+    }
+  });
+})();
+</script>
+</body>
+</html>
