@@ -5,7 +5,7 @@ window.PZ = (function () {
   var SUPABASE_KEY = 'sb_publishable_wgWPhqk8MpvOdq5gEyuS3w_m5pfRrJb';
   var BUCKET = 'prepzoa-portfolios';
   var MAX_PDF = 10 * 1024 * 1024;
-  var DOWNLOADS = 'https://github.com/vishalpandit68156/Prepzoa/releases/latest/download/';
+  var DOWNLOADS = 'https://download.prepzoa.com/';
 
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
